@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FileTools - Free Image & PDF Tools</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">🛠️ File<span>Tools</span></div>
+  <p>Free online tools — your files never leave your computer</p>
+</header>
+
+<main>
+  <div class="tools-grid">
+    <div class="tool-card" onclick="openTool('compressor')">
+      <div class="icon">🗜️</div>
+      <h3>Image Compressor</h3>
+      <p>Reduce image size from MB to KB</p>
+    </div>
+    <div class="tool-card" onclick="openTool('png-jpg')">
+      <div class="icon">🖼️</div>
+      <h3>PNG to JPG</h3>
+      <p>Convert PNG images to JPG format</p>
+    </div>
+    <div class="tool-card" onclick="openTool('png-pdf')">
+      <div class="icon">📄</div>
+      <h3>PNG to PDF</h3>
+      <p>Turn images into a PDF file</p>
+    </div>
+    <div class="tool-card" onclick="openTool('pdf-image')">
+      <div class="icon">📸</div>
+      <h3>PDF to Image</h3>
+      <p>Convert PDF pages to PNG/JPG images</p>
+    </div>
+    <div class="tool-card" onclick="openTool('pdf-word')">
+      <div class="icon">📝</div>
+      <h3>PDF to Word</h3>
+      <p>Convert PDF text into a Word file</p>
+    </div>
+  </div>
+
+  <section id="tool-area">
+    <h2 id="tool-title">Select a tool above ☝️</h2>
+    <div id="tool-content"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Made by Saksham Bhatt · Free forever · No file uploads, 100% private</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
