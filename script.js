@@ -1,6 +1,85 @@
 function openTool(tool) {
   const title = document.getElementById('tool-title');
   const content = document.getElementById('tool-content');
-  title.textContent = 'Coming in the next step 🚧';
-  content.innerHTML = '<p>We will build this tool together, one by one.</p>';
+  if (tool === 'compressor') {
+    title.textContent = '🗜️ Image Compressor';
+    content.innerHTML = `
+      <div class="drop-zone" id="drop-zone">📁 Click here to select an image<br>(JPG, PNG, WebP)</div>
+      <input type="file" id="file-input" accept="image/*" hidden>
+      <div id="compressor-ui" style="display:none">
+        <p>Quality: <b id="quality-value">70</b>%</p>
+        <input type="range" id="quality" min="10" max="100" value="70">
+        <p id="size-info" style="margin:14px 0"></p>
+        <img id="preview" style="max-width:100%;max-height:300px;border-radius:10px">
+        <br><br>
+        <button id="download-btn">⬇️ Download Compressed Image</button>
+      </div>`;
+    setupCompressor();
+  } else {
+    title.textContent = 'Coming soon 🚧';
+    content.innerHTML = '<p>We will build this tool next, one by one.</p>';
+  }
+  document.getElementById('tool-area').scrollIntoView({ behavior: 'smooth' });
+}
+
+let originalFile = null;
+let compressedBlob = null;
+let compressTimer = null;
+let compressJob = 0;
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function setupCompressor() {
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  dropZone.onclick = () => fileInput.click();
+  fileInput.onchange = () => {
+    if (fileInput.files.length) {
+      originalFile = fileInput.files[0];
+      document.getElementById('compressor-ui').style.display = 'block';
+      compressImage();
+    }
+  };
+ document.getElementById('quality').oninput = (e) => {
+  document.getElementById('quality-value').textContent = e.target.value;
+  clearTimeout(compressTimer);
+  compressTimer = setTimeout(compressImage, 250);
+};
+  document.getElementById('download-btn').onclick = () => {
+    if (!compressedBlob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(compressedBlob);
+    a.download = 'compressed-' + originalFile.name.replace(/\.[^.]+$/, '') + '.jpg';
+    a.click();
+  };
+}
+
+function compressImage() {
+  if (!originalFile) return;
+  const job = ++compressJob;
+  const quality = document.getElementById('quality').value / 100;
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0);
+    canvas.toBlob((blob) => {
+      if (job !== compressJob) return;
+      compressedBlob = blob;
+      document.getElementById('preview').src = URL.createObjectURL(blob);
+      const saved = Math.round((1 - blob.size / originalFile.size) * 100);
+      document.getElementById('size-info').innerHTML =
+        'Original: <b>' + formatSize(originalFile.size) + '</b> → Compressed: <b>' +
+        formatSize(blob.size) + '</b> (' + saved + '% smaller)';
+    }, 'image/jpeg', quality);
+  };
+  img.src = URL.createObjectURL(originalFile);
 }
