@@ -45,6 +45,13 @@ content.innerHTML = `
   <p id="pdf-image-info" style="margin:14px 0"></p>
   <div id="pages-area"></div>`;
 setupPdfImage();
+} else if (tool === 'pdf-word') {
+title.textContent = '📝 PDF to Word';
+content.innerHTML = `
+  <div class="drop-zone" id="drop-zone5">📁 Click here to select a PDF file</div>
+  <input type="file" id="file-input5" accept="application/pdf" hidden>
+  <p id="pdf-word-info" style="margin:14px 0"></p>`;
+setupPdfWord();
 } else {
     title.textContent = 'Coming soon 🚧';
     content.innerHTML = '<p>We will build this tool next, one by one.</p>';
@@ -259,4 +266,55 @@ function downloadCanvas(canvas, name, type) {
     a.download = name;
     a.click();
   }, type, 0.92);
+}
+
+
+function setupPdfWord() {
+  const dropZone = document.getElementById('drop-zone5');
+  const fileInput = document.getElementById('file-input5');
+  dropZone.onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    if (!fileInput.files.length) return;
+    const file = fileInput.files[0];
+    const info = document.getElementById('pdf-word-info');
+    info.innerHTML = 'Reading PDF text... please wait';
+
+    const data = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: data }).promise;
+
+    let html = '';
+    let totalChars = 0;
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      let line = '';
+      for (const item of textContent.items) {
+        line += item.str + ' ';
+        totalChars += item.str.length;
+        if (item.hasEOL) {
+          html += '<p>' + line.trim() + '</p>';
+          line = '';
+        }
+      }
+      if (line.trim()) html += '<p>' + line.trim() + '</p>';
+      html += '<br style="page-break-after: always">';
+    }
+
+    if (totalChars < 50) {
+      info.innerHTML = '⚠️ <b>Almost no text found in this PDF.</b><br>' +
+        'This looks like a scanned/handwritten PDF. PDF to Word works only for typed PDFs.';
+      return;
+    }
+
+    const docHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+      'xmlns:w="urn:schemas-microsoft-com:office:word">' +
+      '<head><meta charset="UTF-8"><title>Converted</title></head>' +
+      '<body style="font-family: Arial; font-size: 12pt;">' + html + '</body></html>';
+    const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = file.name.replace(/\.[^.]+$/, '') + '.doc';
+    a.click();
+    info.innerHTML = '✅ <b>Done!</b> Word file downloaded (' + pdf.numPages + ' page(s) converted).';
+  };
 }
