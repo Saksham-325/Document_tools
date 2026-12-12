@@ -15,7 +15,19 @@ function openTool(tool) {
         <button id="download-btn">⬇️ Download Compressed Image</button>
       </div>`;
     setupCompressor();
-  } else {
+} else if (tool === 'png-jpg') {
+title.textContent = '🖼️ PNG to JPG';
+content.innerHTML = `
+  <div class="drop-zone" id="drop-zone2">📁 Click here to select a PNG image</div>
+  <input type="file" id="file-input2" accept="image/png" hidden>
+  <div id="jpg-ui" style="display:none">
+    <p id="jpg-info" style="margin:14px 0"></p>
+    <img id="preview2" style="max-width:100%;max-height:300px;border-radius:10px">
+    <br><br>
+    <button id="download-btn2">⬇️ Download JPG</button>
+  </div>`;
+setupPngJpg();
+} else {
     title.textContent = 'Coming soon 🚧';
     content.innerHTML = '<p>We will build this tool next, one by one.</p>';
   }
