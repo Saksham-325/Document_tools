@@ -144,3 +144,46 @@ function setupPngJpg() {
     a.click();
   };
 }
+
+
+let pdfFiles = [];
+
+function setupPngPdf() {
+  const dropZone = document.getElementById('drop-zone3');
+  const fileInput = document.getElementById('file-input3');
+  dropZone.onclick = () => fileInput.click();
+  fileInput.onchange = () => {
+    pdfFiles = Array.from(fileInput.files);
+    if (!pdfFiles.length) return;
+    document.getElementById('pdf-ui').style.display = 'block';
+    document.getElementById('pdf-info').innerHTML =
+      '<b>' + pdfFiles.length + ' image(s) selected</b> — each image becomes one PDF page.';
+  };
+  document.getElementById('create-pdf-btn').onclick = createPdf;
+}
+
+function loadImage(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function createPdf() {
+  const { jsPDF } = window.jspdf;
+  let pdf = null;
+  for (const file of pdfFiles) {
+    const img = await loadImage(file);
+    const orientation = img.width > img.height ? 'landscape' : 'portrait';
+    if (!pdf) pdf = new jsPDF({ orientation: orientation, unit: 'mm', format: 'a4' });
+    else pdf.addPage('a4', orientation);
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const scale = Math.min((pageW - 20) / img.width, (pageH - 20) / img.height);
+    const w = img.width * scale;
+    const h = img.height * scale;
+    pdf.addImage(img, 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
+  }
+  pdf.save('images.pdf');
+}
