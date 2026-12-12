@@ -37,6 +37,14 @@ content.innerHTML = `
     <button id="create-pdf-btn">📄 Create PDF</button>
   </div>`;
 setupPngPdf();
+} else if (tool === 'pdf-image') {
+title.textContent = '📸 PDF to Image';
+content.innerHTML = `
+  <div class="drop-zone" id="drop-zone4">📁 Click here to select a PDF file</div>
+  <input type="file" id="file-input4" accept="application/pdf" hidden>
+  <p id="pdf-image-info" style="margin:14px 0"></p>
+  <div id="pages-area"></div>`;
+setupPdfImage();
 } else {
     title.textContent = 'Coming soon 🚧';
     content.innerHTML = '<p>We will build this tool next, one by one.</p>';
@@ -183,7 +191,72 @@ async function createPdf() {
     const scale = Math.min((pageW - 20) / img.width, (pageH - 20) / img.height);
     const w = img.width * scale;
     const h = img.height * scale;
-    pdf.addImage(img, 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
+   pdf.addImage(img, 'PNG', (pageW - w) / 2, (pageH - h) / 2, w, h);
   }
   pdf.save('images.pdf');
+}
+
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+function setupPdfImage() {
+  const dropZone = document.getElementById('drop-zone4');
+  const fileInput = document.getElementById('file-input4');
+  dropZone.onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    if (!fileInput.files.length) return;
+    const file = fileInput.files[0];
+    const info = document.getElementById('pdf-image-info');
+    const area = document.getElementById('pages-area');
+    info.innerHTML = 'Reading PDF... please wait';
+    area.innerHTML = '';
+
+    const data = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: data }).promise;
+    info.innerHTML = '<b>' + pdf.numPages + ' page(s) found.</b> Click download under any page.';
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+
+      const box = document.createElement('div');
+      box.style.margin = '20px 0';
+      const img = document.createElement('img');
+      img.src = canvas.toDataURL('image/png');
+      img.style.maxWidth = '100%';
+      img.style.maxHeight = '350px';
+      img.style.borderRadius = '10px';
+      img.style.border = '1px solid #d5deee';
+      box.appendChild(img);
+      box.appendChild(document.createElement('br'));
+
+      const btnPng = document.createElement('button');
+      btnPng.textContent = '⬇️ Page ' + i + ' PNG';
+      btnPng.style.margin = '10px 5px';
+      btnPng.onclick = () => downloadCanvas(canvas, 'page-' + i + '.png', 'image/png');
+      box.appendChild(btnPng);
+
+      const btnJpg = document.createElement('button');
+      btnJpg.textContent = '⬇️ Page ' + i + ' JPG';
+      btnJpg.style.margin = '10px 5px';
+      btnJpg.onclick = () => downloadCanvas(canvas, 'page-' + i + '.jpg', 'image/jpeg');
+      box.appendChild(btnJpg);
+
+      area.appendChild(box);
+    }
+  };
+}
+
+function downloadCanvas(canvas, name, type) {
+  canvas.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+  }, type, 0.92);
 }
