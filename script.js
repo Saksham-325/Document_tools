@@ -95,3 +95,42 @@ function compressImage() {
   };
   img.src = URL.createObjectURL(originalFile);
 }
+
+let jpgBlob = null;
+let jpgName = '';
+
+function setupPngJpg() {
+  const dropZone = document.getElementById('drop-zone2');
+  const fileInput = document.getElementById('file-input2');
+  dropZone.onclick = () => fileInput.click();
+  fileInput.onchange = () => {
+    if (!fileInput.files.length) return;
+    const file = fileInput.files[0];
+    jpgName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      canvas.toBlob((blob) => {
+        jpgBlob = blob;
+        document.getElementById('jpg-ui').style.display = 'block';
+        document.getElementById('preview2').src = URL.createObjectURL(blob);
+        document.getElementById('jpg-info').innerHTML =
+          'PNG: <b>' + formatSize(file.size) + '</b> → JPG: <b>' + formatSize(blob.size) + '</b>';
+      }, 'image/jpeg', 0.92);
+    };
+    img.src = URL.createObjectURL(file);
+  };
+  document.getElementById('download-btn2').onclick = () => {
+    if (!jpgBlob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(jpgBlob);
+    a.download = jpgName;
+    a.click();
+  };
+}
