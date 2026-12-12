@@ -27,6 +27,16 @@ content.innerHTML = `
     <button id="download-btn2">⬇️ Download JPG</button>
   </div>`;
 setupPngJpg();
+} else if (tool === 'png-pdf') {
+title.textContent = '📄 PNG to PDF';
+content.innerHTML = `
+  <div class="drop-zone" id="drop-zone3">📁 Click here to select images<br>(you can select many images together)</div>
+  <input type="file" id="file-input3" accept="image/*" multiple hidden>
+  <div id="pdf-ui" style="display:none">
+    <p id="pdf-info" style="margin:14px 0"></p>
+    <button id="create-pdf-btn">📄 Create PDF</button>
+  </div>`;
+setupPngPdf();
 } else {
     title.textContent = 'Coming soon 🚧';
     content.innerHTML = '<p>We will build this tool next, one by one.</p>';
