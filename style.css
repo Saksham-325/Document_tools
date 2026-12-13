@@ -28,3 +28,11 @@ input[type="range"] { width: 260px; }
 .drop-zone { border: 2px dashed #b9c8e4; border-radius: 12px; padding: 40px 20px;
   margin: 20px 0; color: #6b7893; cursor: pointer; }
 .drop-zone:hover { border-color: #1769f5; color: #1769f5; }
+
+
+
+a.tool-card { text-decoration: none; color: inherit; display: block; }
+.back-link { display: inline-block; margin-bottom: 16px; color: #1769f5;
+  text-decoration: none; font-weight: bold; font-size: 15px; }
+.back-link:hover { text-decoration: underline; }
+#tool-area { margin-top: 0; }
