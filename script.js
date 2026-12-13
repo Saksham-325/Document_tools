@@ -318,3 +318,10 @@ function setupPdfWord() {
     info.innerHTML = '✅ <b>Done!</b> Word file downloaded (' + pdf.numPages + ' page(s) converted).';
   };
 }
+
+
+// Auto-open the tool on its own page (body data-tool)
+const pageTool = document.body.dataset.tool;
+if (pageTool) {
+  openTool(pageTool);
+}
